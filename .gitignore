@@ -1,0 +1,12 @@
+__pycache__/
+*.egg-info/
+.venv/
+venv/
+config.toml
+state.json
+state.lock
+*.log
+/dry*/
+examples/vystup/
+examples/demo-state.json
+examples/demo-state.lock

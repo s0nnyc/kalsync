@@ -1,0 +1,61 @@
+# kalsync – vzorová konfigurácia.
+# Windows: %APPDATA%\kalsync\config.toml (otvorí: notepad $env:APPDATA\kalsync\config.toml)
+# Linux:   ~/.config/kalsync/config.toml
+# Relatívne cesty sa počítajú od priečinka, v ktorom leží tento súbor.
+
+[general]
+days_ahead = 14              # koľko dní dopredu synchronizovať
+include_tentative = true     # aj predbežné stretnutia sú obsadenosť
+include_all_day = true       # celodenné udalosti (napr. dovolenka), ak nie sú označené ako voľno
+min_minutes = 5              # kratšie úseky ignorovať
+block_title = "[{label}] Obsadené"   # {label} = značka klienta, z ktorého obsadenosť pochádza
+state_file = "state.json"
+log_file = "kalsync.log"
+
+# Tvoja vlastná schránka, z ktorej odchádzajú pozvánky-bloky. NIE firemná schránka klienta.
+[smtp]
+host = "smtp.tvojadomena.sk"
+port = 587
+security = "starttls"        # starttls | ssl | none
+user = "bloky@tvojadomena.sk"
+sender = "bloky@tvojadomena.sk"
+# Heslo nikdy nepíš sem. Ulož ho príkazom:  kalsync set-password
+# (Windows: Správca poverení, Linux: kľúčenka)
+password_keyring = "kalsync"
+# alternatívy: password_env = "KALSYNC_SMTP_PASSWORD"  alebo  password_command = "..."
+
+# ---------------------------------------------------------------- klient A
+[[source]]
+id = "A"
+label = "A"
+color = "#E07A5F"
+
+# Odkiaľ čítať obsadenosť klienta A. Môže byť aj viac riadkov naraz.
+read = [
+  # 0) Windows + klasický Outlook s účtom klienta: číta priamo z Outlooku, len voľno/obsadené.
+  #    Názov účtu zistíš príkazom:  kalsync outlook-accounts
+  # { type = "outlook_com", account = "ja@klient-a.sk" },
+  # 1) zverejnený odkaz „iba dostupnosť“ (ak to klient dovolí):
+  # { type = "ics_url", url = "https://outlook.office365.com/owa/calendar/.../calendar.ics" },
+  # 2) export .ics uložený do priečinka (ručne alebo automaticky), berie sa najnovší:
+  { type = "ics_file", path = "~/kalsync-vstup/klient-a/*.ics", max_age_hours = 48 },
+  # 3) pozvánky zo stiahnutej pošty (.eml alebo Maildir):
+  # { type = "mail_dir", dir = "~/Mail/klient-a/INBOX" },
+]
+
+# Kam zapisovať bloky za ostatných klientov: pozvánka na tvoju firemnú adresu u klienta A.
+write = { type = "email_invite", to = "ja@klient-a.sk" }
+
+# ---------------------------------------------------------------- klient B
+[[source]]
+id = "B"
+label = "B"
+color = "#3D85C6"
+read = [
+  { type = "ics_file", path = "~/kalsync-vstup/klient-b/*.ics", max_age_hours = 48 },
+]
+write = { type = "email_invite", to = "ja@klient-b.sk" }
+# alternatíva bez e-mailu: súbor na ručný import
+# write = { type = "ics_file", dir = "~/kalsync-vystup" }
+
+# Tretí klient = ďalší blok [[source]].

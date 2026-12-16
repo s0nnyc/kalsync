@@ -1,0 +1,7 @@
+[Unit]
+Description=kalsync – synchronizácia obsadenosti medzi kalendármi
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/share/kalsync/venv/bin/kalsync -c %h/.config/kalsync/config.toml run --notify

@@ -1,0 +1,10 @@
+[Unit]
+Description=Spúšťa kalsync každých 30 minút
+
+[Timer]
+OnCalendar=*:00/30
+Persistent=true
+RandomizedDelaySec=60
+
+[Install]
+WantedBy=timers.target

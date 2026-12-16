@@ -1,0 +1,18 @@
+# Ukážka bez e-mailu: číta dva vzorové exporty a zapisuje bloky do súborov v examples/vystup.
+# Spusti:  kalsync -c examples/demo.toml check
+#          kalsync -c examples/demo.toml run
+[general]
+days_ahead = 7
+state_file = "demo-state.json"
+
+[[source]]
+id = "A"
+color = "#E07A5F"
+read = [{ type = "ics_file", path = "vstup/klient-a.ics", newest_only = false }]
+write = { type = "ics_file", dir = "vystup" }
+
+[[source]]
+id = "B"
+color = "#3D85C6"
+read = [{ type = "ics_file", path = "vstup/klient-b.ics", newest_only = false }]
+write = { type = "ics_file", dir = "vystup" }
